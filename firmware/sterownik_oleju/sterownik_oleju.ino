@@ -78,8 +78,10 @@ const uint8_t  FLAME_HYST_C       = 10;
 const uint32_t UI_TIMEOUT_MS      = 60000;
 const uint32_t PRIME_MAX_MS       = 60000;
 const uint16_t QUICK_SAVE_MS      = 3000;
-const uint8_t  LW                 = 64;    // bufor linii tekstu (pelne nazwy, bez skrotow)
-const uint8_t  LINE_CHARS         = 21;    // tyle znakow 6 px miesci sie w linii ekranu
+const uint8_t  LW                 = 48;    // bufor linii tekstu (pelne nazwy, bez skrotow)
+const uint8_t  LINE_CHARS         = 21;    // tyle znakow czcionki 6x10 miesci sie w linii (tytuly)
+const uint8_t  ROW_CHARS          = 25;    // tyle znakow czcionki 5x8 miesci sie w wierszu menu
+const uint8_t  ROWS               = 5;     // wierszy tekstu pod tytulem (menu: 5 pozycji)
 const uint16_t MARQUEE_STEP_MS    = 300;   // przesuw napisu o 1 znak
 const uint16_t MARQUEE_PAUSE_MS   = 1200;  // postoj na poczatku i na koncu napisu
 const uint32_t STABLE_MS          = 600000UL; // 10 min pracy bez restartu = licznik zawieszen zerowany
@@ -880,9 +882,9 @@ void handleUi(uint32_t now) {
     saveSettings();
   }
 
-  // przewijanie listy menu (4 widoczne pozycje)
+  // przewijanie listy menu (ROWS widocznych pozycji)
   if (menuIdx < menuTop) menuTop = menuIdx;
-  if (menuIdx >= menuTop + 4) menuTop = menuIdx - 3;
+  if (menuIdx >= menuTop + ROWS) menuTop = menuIdx - (ROWS - 1);
 }
 
 void formatFixed(uint16_t val, uint8_t dec, char *buf, size_t len) {
@@ -934,7 +936,8 @@ enum FrameKind : uint8_t { FK_LINES, FK_MAIN, FK_EDIT };
 struct Frame {
   FrameKind kind;
   char title[44];
-  char l[4][44];
+  char l[ROWS][LW];
+  uint8_t off[ROWS];
   uint8_t n;
   int8_t hl;
   char st[12], fl[10], big[10], info[24], val[16], foot[44];
@@ -986,28 +989,33 @@ void marqueeCopy(char *dst, const char *src, uint8_t win, uint8_t cap) {
   dst[n] = '\0';
 }
 
+// Wiersze tekstu sa skladane od razu w fr.l (bez kopii na stosie - RAM Nano to 2 KB).
+// Tu ustawiany jest tylko tytul i przesuniecie "plywajacego" napisu dla kazdego wiersza.
 void drawLines(const char *title, char lines[][LW], uint8_t n, int8_t highlight) {
+  (void)lines;                                   // == fr.l
   fr.kind = FK_LINES;
-  strncpy_P(fr.title, title, sizeof fr.title - 1);
+  strncpy_P(fr.title, title, sizeof fr.title - 1);   // tytuly sa krotkie (ASCII)
   fr.title[sizeof fr.title - 1] = '\0';
-  for (uint8_t i = 0; i < n; i++) marqueeCopy(fr.l[i], lines[i], LINE_CHARS, sizeof fr.l[0]);
+  for (uint8_t i = 0; i < n; i++)
+    fr.off[i] = u8skip(fr.l[i], marqueeStart(u8len(fr.l[i]), ROW_CHARS)) - fr.l[i];
   fr.n = n;
   fr.hl = highlight;
 }
 
 void renderLines() {
-  oled.setFont(u8g2_font_6x10_pl);
+  oled.setFont(u8g2_font_6x10_pl);               // tytul wiekszy
   oled.drawUTF8(0, 9, fr.title);
   oled.drawHLine(0, 12, 128);
+  oled.setFont(u8g2_font_5x8_pl);                // wiersze mniejsze: 5 pozycji, 25 znakow
   for (uint8_t i = 0; i < fr.n; i++) {
-    uint8_t y = 26 + i * 11;
+    uint8_t y = 22 + i * 9;
     if ((int8_t)i == fr.hl) {
-      oled.drawBox(0, y - 9, 128, 11);
+      oled.drawBox(0, y - 7, 128, 9);
       oled.setDrawColor(0);
-      oled.drawUTF8(2, y, fr.l[i]);
+      oled.drawUTF8(2, y, fr.l[i] + fr.off[i]);
       oled.setDrawColor(1);
     } else {
-      oled.drawUTF8(2, y, fr.l[i]);
+      oled.drawUTF8(2, y, fr.l[i] + fr.off[i]);
     }
   }
 }
@@ -1016,7 +1024,7 @@ void drawMain(uint32_t now) {
   char big[10], info[24];
 
   if (state == ST_LOCKOUT) {
-    char l[4][LW];
+    char (*l)[LW] = fr.l;
     snprintf_P(l[0], LW, PSTR("%S"), LOCK_NAMES[lockReason]);  // dlugi opis sie przesuwa
     snprintf_P(l[1], LW, PSTR("Pompa zatrzymana"));
     snprintf_P(l[2], LW, PSTR("Przytrzymaj przycisk"));
@@ -1119,7 +1127,7 @@ void renderMain() {
   // srodek: interwal (do x=100, zeby nie wchodzic pod ikone w rogu)
   oled.setFont(u8g2_font_logisoso24_tn);
   oled.drawStr(fr.bigX, 46, fr.big);
-  oled.setFont(u8g2_font_10x20_tr);
+  oled.setFont(u8g2_font_10x20_pl);
   drawStrP(104, 46, fr.cont ? PSTR("%") : PSTR("s"));
   oled.setFont(u8g2_font_6x10_pl);
   oled.drawUTF8(0, 56, fr.info);
@@ -1128,7 +1136,7 @@ void renderMain() {
 }
 
 void drawInfo(uint32_t now) {
-  char l[4][LW];
+  char (*l)[LW] = fr.l;
   char a[12], b[12];
   formatV12(a, sizeof a);
   snprintf_P(l[0], LW, PSTR("YETI: %S, zasilanie 12 V: %s"), yetiOn ? PSTR("załączony") : PSTR("wyłączony"),
@@ -1145,15 +1153,15 @@ void drawInfo(uint32_t now) {
 }
 
 void drawMenu() {
-  char l[4][LW];
+  char (*l)[LW] = fr.l;
   char val[12];
-  for (uint8_t i = 0; i < 4; i++) {
+  for (uint8_t i = 0; i < ROWS; i++) {
     uint8_t idx = menuTop + i;
     if (idx < P_COUNT) {
       formatValue(idx, cfg.v[idx], val, sizeof val);
       char name[sizeof(PARAMS[0].name)], vis[44];
       strcpy_P(name, pName(idx));
-      uint8_t win = LINE_CHARS - 1 - strlen(val);   // miejsce na nazwe obok wartosci
+      uint8_t win = ROW_CHARS - 1 - strlen(val);    // miejsce na nazwe obok wartosci
       marqueeCopy(vis, name, win, sizeof vis);
       uint8_t k = strlen(vis);
       memcpy(l[i], vis, k);
@@ -1170,7 +1178,7 @@ void drawMenu() {
       l[i][0] = '\0';
     }
   }
-  drawLines(PSTR("USTAWIENIA"), l, 4, (int8_t)(menuIdx - menuTop));
+  drawLines(PSTR("USTAWIENIA"), l, ROWS, (int8_t)(menuIdx - menuTop));
 }
 
 void drawEdit() {
@@ -1181,18 +1189,19 @@ void drawEdit() {
   marqueeCopy(fr.title, name, LINE_CHARS, sizeof fr.title);
   char foot[44];
   strcpy_P(foot, PSTR("klik = zapisz, przytrzymanie = anuluj"));
-  marqueeCopy(fr.foot, foot, LINE_CHARS, sizeof fr.foot);
-  oled.setFont(u8g2_font_10x20_tr);
-  fr.valX = (128 - oled.getStrWidth(fr.val)) / 2;
+  marqueeCopy(fr.foot, foot, ROW_CHARS, sizeof fr.foot);
+  oled.setFont(u8g2_font_10x20_pl);
+  fr.valX = (128 - oled.getUTF8Width(fr.val)) / 2;
 }
 
 void renderEdit() {
   oled.setFont(u8g2_font_6x10_pl);
   oled.drawUTF8(0, 9, fr.title);
   oled.drawHLine(0, 12, 128);
+  oled.setFont(u8g2_font_5x8_pl);
   oled.drawUTF8(0, 63, fr.foot);
-  oled.setFont(u8g2_font_10x20_tr);
-  oled.drawStr(fr.valX, 40, fr.val);
+  oled.setFont(u8g2_font_10x20_pl);
+  oled.drawUTF8(fr.valX, 40, fr.val);
 }
 
 void renderFrame() {
@@ -1204,7 +1213,7 @@ void renderFrame() {
 }
 
 void drawPrime() {
-  char l[4][LW];
+  char (*l)[LW] = fr.l;
   char a[12];
   formatV12(a, sizeof a);
   snprintf_P(l[0], LW, PSTR("Trzymaj przycisk ="));
