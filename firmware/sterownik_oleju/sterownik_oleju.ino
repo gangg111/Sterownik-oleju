@@ -248,10 +248,15 @@ enum UiMode : uint8_t { UI_MAIN, UI_MENU, UI_EDIT, UI_PRIME, UI_INFO };
 const uint8_t MENU_INFO  = P_COUNT;
 const uint8_t MENU_PRIME = P_COUNT + 1;
 const uint8_t MENU_EXIT  = P_COUNT + 2;
-const uint8_t MENU_COUNT = P_COUNT + 3;
+// Predkosc pompy (tryb ciagly) ustawia sie enkoderem na ekranie glownym, wiec w menu jej nie ma.
+const uint8_t MENU_HIDDEN = P_SPEED;
+const uint8_t MENU_COUNT = P_COUNT + 2;          // (P_COUNT - 1) parametrow + 3 pozycje specjalne
+// pozycja na liscie menu -> numer parametru albo MENU_INFO / MENU_PRIME / MENU_EXIT
+uint8_t menuItem(uint8_t pos) { return pos >= MENU_HIDDEN ? pos + 1 : pos; }
 
 UiMode   ui = UI_MAIN;
 uint8_t  menuIdx = 0, menuTop = 0;
+uint8_t  editId = 0;                              // edytowany parametr
 uint16_t editVal = 0;
 uint32_t uiActivityMs = 0;
 uint32_t quickSaveMs = 0;
@@ -534,12 +539,12 @@ bool contMode() { return cfg.v[P_DOSE_MODE] == DM_CONT; }
 uint16_t effectivePower() {
   // podczas edycji zmiana dziala od razu - wygodne przy regulacji palnika
   uint8_t id = contMode() ? P_SPEED : P_POWER;
-  if (ui == UI_EDIT && menuIdx == id) return editVal;
+  if (ui == UI_EDIT && editId == id) return editVal;
   return cfg.v[id];
 }
 
 uint32_t intervalMs() {
-  uint16_t v = (ui == UI_EDIT && menuIdx == P_INTERVAL) ? editVal : cfg.v[P_INTERVAL];
+  uint16_t v = (ui == UI_EDIT && editId == P_INTERVAL) ? editVal : cfg.v[P_INTERVAL];
   return (uint32_t)v * 100UL;
 }
 
@@ -837,12 +842,14 @@ void handleUi(uint32_t now) {
     case UI_MENU:
       if (d != 0) menuIdx = (uint8_t)constrain((int)menuIdx + d, 0, MENU_COUNT - 1);
       if (ev == EV_CLICK) {
-        if (menuIdx < P_COUNT) {
-          editVal = cfg.v[menuIdx];
+        uint8_t it = menuItem(menuIdx);
+        if (it < P_COUNT) {
+          editId = it;
+          editVal = cfg.v[it];
           ui = UI_EDIT;
-        } else if (menuIdx == MENU_PRIME) {
+        } else if (it == MENU_PRIME) {
           ui = UI_PRIME;
-        } else if (menuIdx == MENU_INFO) {
+        } else if (it == MENU_INFO) {
           ui = UI_INFO;
         } else {
           ui = UI_MAIN;
@@ -853,9 +860,9 @@ void handleUi(uint32_t now) {
       break;
 
     case UI_EDIT:
-      if (d != 0) editVal = clampStep(menuIdx, editVal, d);
+      if (d != 0) editVal = clampStep(editId, editVal, d);
       if (ev == EV_CLICK) {
-        cfg.v[menuIdx] = editVal;
+        cfg.v[editId] = editVal;
         saveSettings();
         ui = UI_MENU;
       } else if (ev == EV_LONG) {
@@ -1156,7 +1163,8 @@ void drawMenu() {
   char (*l)[LW] = fr.l;
   char val[12];
   for (uint8_t i = 0; i < ROWS; i++) {
-    uint8_t idx = menuTop + i;
+    uint8_t pos = menuTop + i;
+    uint8_t idx = pos < MENU_COUNT ? menuItem(pos) : 0xFF;
     if (idx < P_COUNT) {
       formatValue(idx, cfg.v[idx], val, sizeof val);
       char name[sizeof(PARAMS[0].name)], vis[44];
@@ -1183,9 +1191,9 @@ void drawMenu() {
 
 void drawEdit() {
   fr.kind = FK_EDIT;
-  formatValue(menuIdx, editVal, fr.val, sizeof fr.val);
+  formatValue(editId, editVal, fr.val, sizeof fr.val);
   char name[sizeof(PARAMS[0].name)];
-  strcpy_P(name, pName(menuIdx));
+  strcpy_P(name, pName(editId));
   marqueeCopy(fr.title, name, LINE_CHARS, sizeof fr.title);
   char foot[44];
   strcpy_P(foot, PSTR("klik = zapisz, przytrzymanie = anuluj"));
@@ -1307,6 +1315,9 @@ void setup() {
   if (wdtStreak >= WDT_STREAK_LIMIT) lockout(L_WATCHDOG);  // ciagle zawieszenia = nie ufaj sobie
   if (lockReason != L_NONE) state = ST_LOCKOUT;
 
+  // stan poczatkowy enkodera z pinow (w spoczynku zwykle 11) - inaczej pierwszy zabek po
+  // wlaczeniu zasilania bylby liczony od falszywego stanu 00 i gubiony
+  encState = (uint8_t)((digitalRead(PIN_ENC_A) << 1) | digitalRead(PIN_ENC_B));
   attachInterrupt(digitalPinToInterrupt(PIN_ENC_A), encoderIsr, CHANGE);
   attachInterrupt(digitalPinToInterrupt(PIN_ENC_B), encoderIsr, CHANGE);
   pindLast = PIND;
