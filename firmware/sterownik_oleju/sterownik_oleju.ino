@@ -7,7 +7,8 @@
  * Wejscia: enkoder z przyciskiem (KY-040), transoptor 230 V (YETI),
  *          czujnik plomienia (termostat bimetaliczny lub termopara K + MAX6675),
  *          pomiar napiecia 12 V za stykiem przekaznika.
- * Wyjscia: klucz high-side (P-MOSFET + NPN, PWM 1 kHz) -> silnik pompki, buzzer.
+ * Wyjscia: klucz high-side (P-MOSFET + driver TC4426, PWM 20 kHz - niesłyszalny) -> silnik
+ *          pompki, przekaznik bezpieczenstwa, buzzer.
  *
  * Dawkowanie: co ustawiony INTERWAL (od poczatku dawki do poczatku nastepnej)
  * pompka podaje jedna dawke. Dawka = czas pracy silnika albo N obrotow liczonych
@@ -64,7 +65,7 @@ const uint8_t PIN_MSENSE   = A6;  // dzielnik z wyjscia klucza (napiecie na siln
 // OLED: A4 = SDA, A5 = SCL
 
 // Stale czasowe
-const uint16_t PWM_TOP            = 1000;  // 16 MHz / (2 * 8 * 1000) = 1 kHz
+const uint16_t PWM_TOP            = 400;   // 16 MHz / (2 * 1 * 400) = 20 kHz (poza zakresem slyszenia)
 const uint16_t YETI_DEBOUNCE_MS   = 150;
 const uint16_t YETI_EDGE_TIMEOUT  = 40;    // brak zboczy dluzej = brak 230 V
 const uint16_t RELAY_FAULT_MS     = 3000;
@@ -391,10 +392,11 @@ int8_t readEncoder() {
 void pumpPwmInit() {
   digitalWrite(PIN_PUMP, LOW);
   pinMode(PIN_PUMP, OUTPUT);
-  // Timer1, tryb 10: phase-correct PWM, TOP = ICR1, preskaler 8 -> 1 kHz
-  // (P-MOSFET z NPN i rezystorem podciagajacym nie nadaza za 20 kHz)
+  // Timer1, tryb 10: phase-correct PWM, TOP = ICR1, preskaler 1 -> 20 kHz.
+  // Bramke P-MOSFET-a laduje driver TC4426 (1,5 A), wiec zbocza trwaja ~100 ns
+  // i tranzystor sie nie grzeje; silnik nie piszczy (20 kHz jest poza zakresem slyszenia).
   TCCR1A = _BV(COM1A1) | _BV(WGM11);
-  TCCR1B = _BV(WGM13) | _BV(CS11);
+  TCCR1B = _BV(WGM13) | _BV(CS10);
   ICR1 = PWM_TOP;
   OCR1A = 0;
 }

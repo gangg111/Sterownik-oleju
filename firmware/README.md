@@ -83,17 +83,15 @@ na ekranie głównym (pierwszy klik wycisza buzzer). Blokada przetrwa wyłączen
    KANAŁ 2 (Arduino): styk NO przekaźnika samochodowego 12 V 30 A
                             │      cewka: +12 V ─ cewka ─ C BC547 E ─ GND, dioda 1N4148 na cewce,
                             │             baza ← A2 przez 1k, 10k baza–emiter
-            +12V_SAFE ──────┼──────────────────┬──────────────┐
-                            │                  │              │
-                         S  │                [1k]          [10k]
-                     IRF4905 (P-MOSFET)        │              │
-                         G ─┼──────────────────┤          (nic – źródło
-                         D  │                  │C           klucza)
-                            │               BC547
-                            │                  │E
-                            │      D9 ─[1k]─ B │
-                            │                 GND   (10k B–E)
-                            │
+            +12V_SAFE ──────┬──────────────────────────┐
+                            │                          │ VDD (6)  + 1 µF i 100 nF do GND przy nóżce
+                         S  │                    ┌─────┴─────┐
+                     IRF4905 (P-MOSFET)          │  TC4426   │  driver bramki (odwraca sygnał)
+                         G ─┼──[10 Ω]────── OUT A (7)        │
+                         D  │                    │     IN A (2) ◄──[100 Ω]── D9   (+ 10 kΩ do GND)
+                            │                    │     IN B (4) ── GND
+                            │                    └─────┬─────┘
+                            │                         GND (3)
           SR560 (K) ────────┤ MOTOR+ ──┬──► silnik wycieraczki, zacisk 53 (bieg wolny)
           SR560 (A) ── GND             └──► A6: dzielnik 10k/3,3k (napięcie na silniku)
                               MOTOR−  → zacisk 31 / obudowa → GND
@@ -103,7 +101,8 @@ na ekranie głównym (pierwszy klik wycisza buzzer). Blokada przetrwa wyłączen
 **Trzy niezależne odcięcia w szeregu:** przekaźnik YETI (sprzęt, z STB) → przekaźnik bezpieczeństwa
 (Arduino) → tranzystor (Arduino, dawki). Pompa dostaje prąd tylko, gdy wszystkie trzy są zamknięte.
 
-- **Zawieszone Arduino:** watchdog → reset → piny A2 i D9 jako wejścia → oba BC547 zatkane (10 kΩ B–E)
+- **Zawieszone Arduino:** watchdog → reset → piny A2 i D9 jako wejścia → 10 kΩ ściąga wejście TC4426 do zera
+  (wyjście 12 V = MOSFET zamknięty) i zatyka BC547 przekaźnika bezpieczeństwa (10 kΩ B–E)
   → przekaźnik bezpieczeństwa i tranzystor otwarte.
 - **Zwarty tranzystor** (najczęstsza awaria MOSFET-a): Arduino widzi na A6 napięcie, choć pompa ma stać
   → po 0,3 s otwiera przekaźnik bezpieczeństwa i blokuje się („Klucz zwarty”).
@@ -125,7 +124,7 @@ i krańcówki nie dałoby się odczytać. Przy okazji obudowa przykręcona do ko
 | D6 | termostat spalin NO → GND (opcjonalnie) |
 | D7 | buzzer aktywny 5 V |
 | D8 | krańcówka wycieraczki 31b (przez 1 kΩ, + 100 nF do GND) |
-| D9 | → 1 kΩ → baza BC547 (klucz pompki) |
+| D9 | → 100 Ω → wejście A (nóżka 2) TC4426, + 10 kΩ do GND (klucz pompki, PWM 20 kHz) |
 | A2 | → 1 kΩ → baza BC547 przekaźnika bezpieczeństwa |
 | A6 | dzielnik 10 kΩ / 3,3 kΩ z wyjścia klucza (napięcie na silniku) |
 | D10, D12, D13 | MAX6675: CS, SO, SCK (opcjonalnie) |
@@ -162,7 +161,7 @@ Zapisz wynik (np. „pin 1 = 31, pin 3 = 53, pin 5 = 31b”) – przydaje się p
 | Enkoder KY-040 | jeśli przeskakuje o 2 – `ENC_STEPS_PER_DETENT 2` |
 | Moduł transoptora 230 V AC (1 kanał) | wejście równolegle do cewki przekaźnika |
 | Przekaźnik z cewką 230 V AC, styk ≥ 10 A | twarde odcięcie 12 V niezależne od Arduino |
-| IRF4905 (P-MOSFET) na radiatorze, BC547 ×2, rezystory 1k ×4, 10k ×4, 3.3k ×2, dioda 1N4148 | klucz pompki, sterowanie przekaźnika bezpieczeństwa, pomiary |
+| IRF4905 (P-MOSFET) na radiatorze, **TC4426 (DIP-8)**, BC547, rezystory 10 Ω, 100 Ω, 1k, 10k ×4, 3.3k ×2, kondensatory 1 µF + 100 nF, dioda 1N4148 | klucz pompki, sterowanie przekaźnika bezpieczeństwa, pomiary |
 | Przekaźnik samochodowy 12 V 30 A + gniazdo | przekaźnik bezpieczeństwa (drugi kanał odcięcia) |
 | Dioda Schottky SR560 / SB560 | równolegle do silnika (gaszenie przepięć) |
 | Przetwornica 12 V → 5 V | zasilanie Arduino |
@@ -199,7 +198,10 @@ procesora *ATmega328P* (a nie *ATmega328P (Old Bootloader)*), jest dobrze. Ze st
 przez watchdoga potrafi zapętlić płytkę – wtedy wgraj Optiboot (Narzędzia → Wypal bootloader, przez drugie Arduino).
 
 **W sprzęcie (zakłócenia to główna przyczyna „kapryśnego” Arduino):**
-- Rezystor **10 kΩ baza–emiter BC547** jest obowiązkowy – trzyma pompę wyłączoną podczas resetu.
+- Rezystor **10 kΩ od wejścia TC4426 (D9) do GND** jest obowiązkowy – trzyma pompę wyłączoną podczas resetu.
+  Tak samo **10 kΩ baza–emiter BC547** przekaźnika bezpieczeństwa.
+- **PWM 20 kHz** (poza zakresem słyszenia): silnik nie piszczy. Bramkę ładuje driver TC4426, więc zbocza są
+  krótkie i MOSFET się nie grzeje; 10 Ω przed bramką tłumi dzwonienie na zboczach.
 - Arduino zasilaj z **osobnej przetwornicy 12→5 V**, przy płytce **470 µF + 100 nF**.
 - Na zaciskach silnika: **kondensator 100 nF ceramiczny** + dioda Schottky; na przewodzie silnika koralik ferrytowy.
 - Masa „gwiazdą”: prąd silnika wraca do zasilacza własnym przewodem, nie przez GND Arduino.
