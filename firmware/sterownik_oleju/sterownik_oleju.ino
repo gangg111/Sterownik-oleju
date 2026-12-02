@@ -248,11 +248,13 @@ enum UiMode : uint8_t { UI_MAIN, UI_MENU, UI_EDIT, UI_PRIME, UI_INFO };
 const uint8_t MENU_INFO  = P_COUNT;
 const uint8_t MENU_PRIME = P_COUNT + 1;
 const uint8_t MENU_EXIT  = P_COUNT + 2;
-// Predkosc pompy (tryb ciagly) ustawia sie enkoderem na ekranie glownym, wiec w menu jej nie ma.
-const uint8_t MENU_HIDDEN = P_SPEED;
-const uint8_t MENU_COUNT = P_COUNT + 2;          // (P_COUNT - 1) parametrow + 3 pozycje specjalne
-// pozycja na liscie menu -> numer parametru albo MENU_INFO / MENU_PRIME / MENU_EXIT
-uint8_t menuItem(uint8_t pos) { return pos >= MENU_HIDDEN ? pos + 1 : pos; }
+// Menu pokazuje tylko to, co ma znaczenie w wybranym trybie:
+//  - predkosc pompy i interwal ustawia sie enkoderem na ekranie glownym -> nie ma ich w menu
+//  - ustawienia dawek tylko w trybach impulsowych, wydajnosc przy 100 % tylko w ciaglym
+//  - ustawienia plomienia tylko, gdy jest czujnik (prog temperatury tylko dla termopary)
+bool paramVisible(uint8_t id);
+uint8_t menuCount();
+uint8_t menuItem(uint8_t pos);
 
 UiMode   ui = UI_MAIN;
 uint8_t  menuIdx = 0, menuTop = 0;
@@ -535,6 +537,33 @@ BtnEvent pollButton(uint32_t) {
 //  LOGIKA
 // ============================================================================
 bool contMode() { return cfg.v[P_DOSE_MODE] == DM_CONT; }
+
+bool paramVisible(uint8_t id) {
+  uint8_t m = cfg.v[P_DOSE_MODE], f = cfg.v[P_FLAME_MODE];
+  switch (id) {
+    case P_INTERVAL: case P_SPEED:  return false;               // enkoder na ekranie glownym
+    case P_FLOW100:                 return m == DM_CONT;
+    case P_DOSE_TIME:               return m == DM_TIME;
+    case P_DOSE_REVS:               return m == DM_REVS;
+    case P_DOSE_ML: case P_POWER:   return m != DM_CONT;
+    case P_FLAME_TEMP:              return f == FM_THERMOCOUPLE;
+    case P_IGN_TIME: case P_LOSS_TIME: return f != FM_NONE;
+    default:                        return true;
+  }
+}
+
+uint8_t menuCount() {                       // widoczne parametry + Informacje, Odpowietrzanie, Wyjscie
+  uint8_t n = 3;
+  for (uint8_t id = 0; id < P_COUNT; id++) if (paramVisible(id)) n++;
+  return n;
+}
+
+// pozycja na liscie menu -> numer parametru albo MENU_INFO / MENU_PRIME / MENU_EXIT
+uint8_t menuItem(uint8_t pos) {
+  for (uint8_t id = 0; id < P_COUNT; id++)
+    if (paramVisible(id) && pos-- == 0) return id;
+  return P_COUNT + pos;
+}
 
 uint16_t effectivePower() {
   // podczas edycji zmiana dziala od razu - wygodne przy regulacji palnika
@@ -840,7 +869,7 @@ void handleUi(uint32_t now) {
       break;
 
     case UI_MENU:
-      if (d != 0) menuIdx = (uint8_t)constrain((int)menuIdx + d, 0, MENU_COUNT - 1);
+      if (d != 0) menuIdx = (uint8_t)constrain((int)menuIdx + d, 0, menuCount() - 1);
       if (ev == EV_CLICK) {
         uint8_t it = menuItem(menuIdx);
         if (it < P_COUNT) {
@@ -889,6 +918,8 @@ void handleUi(uint32_t now) {
     saveSettings();
   }
 
+  // lista mogla sie skrocic (zmiana trybu) - nie wychodz poza nia
+  if (menuIdx >= menuCount()) menuIdx = menuCount() - 1;
   // przewijanie listy menu (ROWS widocznych pozycji)
   if (menuIdx < menuTop) menuTop = menuIdx;
   if (menuIdx >= menuTop + ROWS) menuTop = menuIdx - (ROWS - 1);
@@ -1164,7 +1195,7 @@ void drawMenu() {
   char val[12];
   for (uint8_t i = 0; i < ROWS; i++) {
     uint8_t pos = menuTop + i;
-    uint8_t idx = pos < MENU_COUNT ? menuItem(pos) : 0xFF;
+    uint8_t idx = pos < menuCount() ? menuItem(pos) : 0xFF;
     if (idx < P_COUNT) {
       formatValue(idx, cfg.v[idx], val, sizeof val);
       char name[sizeof(PARAMS[0].name)], vis[44];

@@ -45,6 +45,11 @@ Dodatkowo, jeśli silnik pracuje, a krańcówka przez 8 s nie zgłosi obrotu
 
 ## Menu (klik na ekranie głównym)
 
+Menu pokazuje tylko ustawienia, które mają znaczenie w wybranym trybie. **Prędkości pompy** (tryb ciągły)
+i **interwału dawek** (tryby impulsowe) nie ma w menu – ustawia się je enkoderem na ekranie głównym.
+W trybie ciągłym widać „Wydajność pompy przy 100%”, w impulsowych ustawienia dawek; „Próg temperatury
+płomienia” tylko przy termoparze, czasy zapłonu i zaniku tylko gdy jest czujnik płomienia.
+
 | Pozycja | Zakres | Domyślnie | Opis |
 |---|---|---|---|
 | Interwal | 0,5 – 120 s | 6,0 s | to samo co enkoder na ekranie głównym |
