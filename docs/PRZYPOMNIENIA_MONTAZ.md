@@ -49,3 +49,10 @@ Rzeczy łatwe do przeoczenia przy lutowaniu i składaniu sterownika. Odhaczaj po
 - [ ] STB (bimetal 95 °C z ręcznym resetem) w szereg z cewką przekaźnika YETI.
 - [ ] W YETI: MIN obroty = MAX obroty = najwyższy bieg, CZAS PRZEDMUCHU = 0.
 - [ ] Część 230 V oddzielona od 5 V (odstęp / przegroda), po lutowaniu płytka umyta i polakierowana.
+
+## Moduł przekaźników 2-kanałowy (BITCHIP, z optoizolacją, sterowany stanem LOW)
+- [ ] IN1 → A2 (przekaźnik bezpieczeństwa, 12 V do pompy), IN2 → pin dmuchawy palnika (230 V).
+- [ ] VCC i JD-VCC (zworka założona) zasilane **prosto z przetwornicy 5 V**, nie przez pin 5V Nano.
+- [ ] W firmware `SAFETY_ACTIVE_HIGH 0` (ustawione).
+- [ ] Przewody 230 V tylko do zacisków kanału 2, z dala od pinów.
+- [ ] Test: odłączony przewód IN = przekaźnik musi być wyłączony.

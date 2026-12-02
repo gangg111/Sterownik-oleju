@@ -184,7 +184,9 @@ export class Simulator {
   setButton(down) { this.button = down; }
 
   get v12() { return (this.blower && this.stbOk) || this.relayWelded; }
-  get safetyClosed() { return this.safetyWelded || this.portC.pinState(2) === PinState.High; }
+  // modul przekaznika sterowany stanem LOW (jak BITCHIP / SRD-05VDC): zalaczony przy LOW na wyjsciu,
+  // wylaczony przy HIGH i gdy pin jest wejsciem (reset / zawieszenie)
+  get safetyClosed() { return this.safetyWelded || this.portC.pinState(2) === PinState.Low; }
   get motorSupply() { return this.v12 && this.safetyClosed; }
   hang() {  // zawieszenie programu: petla bez konca (rjmp .-2) w nieuzywanej czesci pamieci
     this.cpu.progMem[0x3e00] = 0xcfff;

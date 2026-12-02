@@ -44,7 +44,8 @@
 #define CHECK_RELAY          1      // 1 = blokada gdy 12 V jest, a YETI nie zalacza
 #define BUZZER_ACTIVE_HIGH   1
 #define PARK_ACTIVE_LEVEL    LOW
-#define SAFETY_ACTIVE_HIGH   1      // przekaznik bezpieczenstwa: 1 = zalaczany stanem wysokim
+#define SAFETY_ACTIVE_HIGH   0      // przekaznik bezpieczenstwa: 0 = modul sterowany stanem niskim (LOW),
+                                    // 1 = stanem wysokim (HIGH)
 #define V_MOTOR_ON           6.0f   // [V] powyzej = na silniku jest napiecie    // stan pinu krancowki w pozycji parkowania
 
 // Piny
@@ -1307,8 +1308,10 @@ void updateDisplay(uint32_t now) {
 // ============================================================================
 void setup() {
   pumpPwmInit();  // najpierw: pompa na pewno wylaczona
-  pinMode(PIN_SAFETY, OUTPUT);
+  // najpierw stan "wylaczony", dopiero potem wyjscie - modul sterowany stanem LOW nie moze
+  // kliknac przy starcie (pin po resecie jest wejsciem, a PORT=0 dalby na chwile LOW = zalacz)
   setSafety(false);
+  pinMode(PIN_SAFETY, OUTPUT);
   // Watchdog od samego poczatku (takze inicjalizacja ekranu moze sie zawiesic), z krotkim
   // czasem 250 ms: przy zawieszeniu w trakcie dawki pompa pracuje najwyzej 0,25 s dluzej,
   // bo reset procesora ustawia piny jako wejscia, a rezystor 10k zamyka klucz pompy.
