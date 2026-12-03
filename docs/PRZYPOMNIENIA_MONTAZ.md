@@ -100,3 +100,11 @@ Części: PC817 (DIP-4) + podstawka, 2 × 100 kΩ 0,5 W, 1N4007, 100 nF ceramicz
 - [ ] Bez zewnętrznego rezystora podciągającego (podciąganie w programie).
 - [ ] **≥ 6 mm odstępu** między stroną 230 V a 5 V, najlepiej szczelina w płytce pod transoptorem.
 - [ ] Sprawdzić przed podłączeniem Arduino: przy 230 V na wejściu miernik między nóżkami 4 i 3 pokazuje przewodzenie.
+
+## Obudowa (biała, po starym sterowniku pompy)
+- [ ] Zostają w niej: transformator, mostek KBPC3510, przekaźnik HH62P, filtr EF 6751, przepusty kablowe.
+- [ ] Strona 230 V (transformator, HH62P, filtr, transoptor) w jednej części, płytka z Nano w drugiej –
+      przegroda albo ≥ 6 mm odstępu; przewody 230 V przypięte opaskami, żeby po urwaniu nie dotknęły 5 V.
+- [ ] Pokrywa: okno na OLED (zakleić od środka pleksi / przezroczystą folią), otwór na oś enkodera, otwór na buzzer.
+- [ ] Montaż w miejscu ≤ 45 °C – nie nad drzwiczkami pieca (jak YETI).
+- [ ] Nano z dostępem do USB (do wgrywania) bez wyjmowania płytki.
