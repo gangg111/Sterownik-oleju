@@ -52,6 +52,12 @@ Rzeczy łatwe do przeoczenia przy lutowaniu i składaniu sterownika. Odhaczaj po
 - [ ] **470 µF / 16 V NIE na linię 12 V** – za mały zapas na szpilki przy wyłączaniu silnika.
 - [ ] Sam ceramiczny na wejściu przetwornicy może rezonować z przewodem – elektrolit obowiązkowy.
 - [ ] 100 Ω (CF1/4W-100R) między D9 a wejściem TC4426.
+
+### Przetwornica HW-411 (LM2596S, regulowana)
+- [ ] **Ustawić 5,0 V potencjometrem ZANIM podłączy się Arduino** (fabrycznie bywa ustawiona na pełne napięcie wejścia).
+- [ ] Po ustawieniu zabezpieczyć śrubkę potencjometru kroplą lakieru lub kleju (drgania pieca).
+- [ ] Wyjście 5 V → pin **5V** Nano (nie VIN), OLED, enkoder, moduł przekaźników.
+- [ ] Opcjonalnie: dioda Zenera 5,6 V 1,3 W na wyjściu 5 V – przy awarii przetwornicy zwiera i przepala bezpiecznik logiki.
 - [ ] Ferryt zatrzaskowy na przewodzie do pompy, przy sterowniku.
 
 ## Strona 230 V
