@@ -210,7 +210,7 @@ Zajętość: ok. 82 % Flash, 51 % RAM.
 | Kontrola sumy ustawień w RAM co 5 s | uszkodzone przez zakłócenia ustawienia są wczytywane ponownie z EEPROM |
 | Kontrola obrotu pompy (krańcówka, w każdym trybie dawki) | silnik ma prąd, a przez ~3 s pracy (sumowanej przez dawki) nie ma obrotu = **blokada „Pompa zablok.”** – zablokowany silnik bierze 15–20 A i się grzeje. Menu „Kontrola obrotu pompy” = nie wyłącza (tylko gdy krańcówka nie jest podłączona) |
 | Test przekaźnika bezpieczeństwa także co 5 min pracy | sklejenie styku w trakcie pracy wykryte najpóźniej po 5 min |
-| Domyślnie kontrola płomienia termoparą | brak lub odłączona termopara = **blokada „Blad czujnika”** po ok. 1 s; wyłączenie kontroli wymaga świadomego ustawienia „Czujnik plomienia” = brak |
+| Czujnik płomienia domyślnie **brak** | temperaturę pilnuje YETI (czujnik + sprzętowy termostat awaryjny 90 °C). MAX6675 + termoparę można dołożyć później: menu „Czujnik płomienia” = termopara – wtedy brak lub odłączona termopara = **blokada „Błąd czujnika”** po ok. 1 s |
 | Strażnik czasu pracy pompy (32 s) | pojedyncze załączenie dłuższe niż najdłuższa dawka = **blokada „Pompa za dlugo”** |
 | Blokady zapisane w EEPROM | zanik zasilania nie kasuje blokady |
 

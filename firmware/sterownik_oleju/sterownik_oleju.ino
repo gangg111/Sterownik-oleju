@@ -132,7 +132,7 @@ const ParamDef PARAMS[P_COUNT] PROGMEM = {
   {"Kontrola obrotu pompy",            0,    1,   1,  0,    1, ""},     // krancowka pilnuje obrotu
   {"Moc pompy",                       20,  100,   5,  0,  100, "%"},
   {"Kopnięcie przy starcie",           0, 2000, 100,  0,  200, "ms"},
-  {"Czujnik płomienia",                0,    2,   1,  0,    2, ""},     // domyslnie termopara
+  {"Czujnik płomienia",                0,    2,   1,  0,    0, ""},     // domyslnie brak (pilnuje YETI)
   {"Próg temperatury płomienia",      40,  600,   5,  0,  120, "C"},
   {"Czas na zapłon",                   1,   30,   1,  0,    5, "min"},
   {"Dopuszczalny zanik płomienia",     5,  300,   5,  0,   60, "s"},
@@ -160,7 +160,7 @@ struct Settings {
 };
 
 const uint8_t CFG_MAGIC   = 0xA5;
-const uint8_t CFG_VERSION = 4;
+const uint8_t CFG_VERSION = 5;   // 5: czujnik plomienia domyslnie "brak"
 const int     EE_CFG      = 0;
 const int     EE_LOCK     = 64;
 
