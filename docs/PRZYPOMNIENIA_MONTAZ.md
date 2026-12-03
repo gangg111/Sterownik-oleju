@@ -70,7 +70,7 @@ Rzeczy łatwe do przeoczenia przy lutowaniu i składaniu sterownika. Odhaczaj po
 - [ ] Kostka EF 6751 (prawdopodobnie filtr przeciwzakłóceniowy) – sprawdzić miernikiem, wstawić na wejście 230 V.
 
 ## Przekaźnik YETI = Hollerton HH62P (cewka 220–240 V AC, 2 styki 10 A)
-- [ ] Cewka: wyjście „Dmuchawa” YETI → STB → cewka (piny cewki wg rysunku na boku obudowy,
+- [ ] Cewka: wyjście „Dmuchawa” YETI → (STB, jeśli potrzebny) → cewka (piny cewki wg rysunku na boku obudowy,
       miernik: cewka ma kilka–kilkanaście kΩ).
 - [ ] **Oba styki zwierne połączyć szeregowo** w linii +12 V do pompy – podwójna przerwa lepiej gasi łuk przy prądzie stałym.
 - [ ] Gaśnik RC (100 nF X2 + 220 Ω) równolegle do cewki.
