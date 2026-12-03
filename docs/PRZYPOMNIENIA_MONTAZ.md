@@ -56,3 +56,12 @@ Rzeczy łatwe do przeoczenia przy lutowaniu i składaniu sterownika. Odhaczaj po
 - [ ] W firmware `SAFETY_ACTIVE_HIGH 0` (ustawione).
 - [ ] Przewody 230 V tylko do zacisków kanału 2, z dala od pinów.
 - [ ] Test: odłączony przewód IN = przekaźnik musi być wyłączony.
+
+## Transoptor 230 V (sygnał z wyjścia „Dmuchawa” YETI → D5), zrobiony samemu
+Części: PC817 (DIP-4) + podstawka, 2 × 100 kΩ 0,5 W, 1N4007, 100 nF ceramiczny, złącze śrubowe 2-pin 5,08 mm.
+- [ ] L ─ 100 kΩ ─ 100 kΩ ─ nóżka 1 (anoda) PC817; N ─ nóżka 2 (katoda).
+- [ ] 1N4007 równolegle do diody transoptora, **odwrotnie** (katoda do nóżki 1, anoda do nóżki 2).
+- [ ] Nóżka 4 (kolektor) → D5, nóżka 3 (emiter) → GND, 100 nF między D5 a GND.
+- [ ] Bez zewnętrznego rezystora podciągającego (podciąganie w programie).
+- [ ] **≥ 6 mm odstępu** między stroną 230 V a 5 V, najlepiej szczelina w płytce pod transoptorem.
+- [ ] Sprawdzić przed podłączeniem Arduino: przy 230 V na wejściu miernik między nóżkami 4 i 3 pokazuje przewodzenie.
