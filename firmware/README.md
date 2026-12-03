@@ -127,15 +127,29 @@ i krańcówki nie dałoby się odczytać. Przy okazji obudowa przykręcona do ko
 | D4 | przycisk enkodera (SW) |
 | D5 | wyjście modułu transoptora 230 V (YETI „Dmuchawa”) |
 | D6 | termostat spalin NO → GND (opcjonalnie) |
-| D7 | buzzer aktywny 5 V |
+| D7 | buzzer aktywny 5 V (najlepiej przez BC547: D7 → 1 kΩ → baza, buzzer między +5 V a kolektorem) |
 | D8 | krańcówka wycieraczki 31b (przez 1 kΩ, + 100 nF do GND) |
 | D9 | → 100 Ω → wejście A (nóżka 2) TC4426, + 10 kΩ do GND (klucz pompki, PWM 20 kHz) |
 | A2 | → 1 kΩ → baza BC547 przekaźnika bezpieczeństwa |
 | A6 | dzielnik 10 kΩ / 3,3 kΩ z wyjścia klucza (napięcie na silniku) |
+| D11 | dioda zielona „Praca” (dioda 5 V z wbudowanym rezystorem, katoda do GND) |
+| A1 | dioda żółta „Pompa” |
+| A3 | dioda czerwona „Awaria” |
 | D10, D12, D13 | MAX6675: CS, SO, SCK (opcjonalnie) |
 | A0 | dzielnik 10 kΩ / 3,3 kΩ z +12V_SW |
 | A4, A5 | OLED SDA, SCL |
 | VIN / 5V | zasilanie z przetwornicy 12→5 V (np. mini-360 / LM2596), GND wspólna |
+
+### Diody stanu na obudowie
+
+| Dioda | Pin | Znaczenie |
+|---|---|---|
+| zielona „Praca” | D11 | **zawsze miga** – program działa. Bez sygnału YETI krótki błysk co 1 s, z sygnałem YETI świeci z krótką przerwą co 1 s. Stale świeci albo stale zgaszona = program stoi (watchdog zaraz zresetuje). |
+| żółta „Pompa” | A1 | świeci, gdy pompa jest zasilana (dawka lub tryb ciągły) |
+| czerwona „Awaria” | A3 | blokada: miga razem z buzzerem, po wyciszeniu (klik enkodera) świeci stale aż do skasowania |
+| (opcja) „12 V pompy” | – | sprzętowa: dioda 5 V + **1,5 kΩ** w szereg między +12V_SW (za stykiem HH62P) a GND. Pokazuje, że YETI zamknął przekaźnik – niezależnie od Arduino. |
+
+Diody „na 5 V” mają wbudowany rezystor – łączy się je wprost: pin → anoda (dłuższa nóżka), katoda → GND.
 
 ### Krańcówka wycieraczki – sprawdź miernikiem
 Typowe oznaczenia: **31** masa, **53** bieg wolny, **53b** szybki, **53a** +12 V do parkowania,
@@ -172,6 +186,8 @@ Zapisz wynik (np. „pin 1 = 31, pin 3 = 53, pin 5 = 31b”) – przydaje się p
 | Przetwornica 12 V → 5 V | zasilanie Arduino |
 | (opcja) MAX6675 + termopara K | kontrola płomienia – termopara blisko płomienia, nie w kominie |
 | (opcja) buzzer aktywny 5 V | alarm blokady |
+| 3 diody LED 5 V (z rezystorem): zielona, żółta, czerwona | stan sterownika na obudowie |
+| (opcja) dioda LED 5 V + 1,5 kΩ w szereg | „12 V pompy” – za przekaźnikiem YETI, świeci bez udziału Arduino |
 
 ## Kompilacja i wgranie
 

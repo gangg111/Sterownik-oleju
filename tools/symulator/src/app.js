@@ -148,6 +148,9 @@ function updatePanel(speed) {
   const pumpOn = sim.duty > 0 && sim.rpm > 0;
   $('led-pump').classList.toggle('on', pumpOn);
   $('led-buzz').classList.toggle('on', sim.buzzer);
+  $('led-work').classList.toggle('on', sim.ledWork);
+  $('led-dpump').classList.toggle('on', sim.ledPump);
+  $('led-fault').classList.toggle('on', sim.ledFault);
   $('led-12v').classList.toggle('on', sim.v12);
   $('led-safety').classList.toggle('on', sim.safetyClosed);
   $('v-wdt').textContent = sim.wdtResets;

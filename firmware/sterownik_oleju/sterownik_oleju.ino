@@ -8,7 +8,7 @@
  *          czujnik plomienia (termostat bimetaliczny lub termopara K + MAX6675),
  *          pomiar napiecia 12 V za stykiem przekaznika.
  * Wyjscia: klucz high-side (P-MOSFET + driver TC4426, PWM 20 kHz - niesłyszalny) -> silnik
- *          pompki, przekaznik bezpieczenstwa, buzzer.
+ *          pompki, przekaznik bezpieczenstwa, buzzer, diody stanu (Praca / Pompa / Awaria).
  *
  * Dawkowanie: co ustawiony INTERWAL (od poczatku dawki do poczatku nastepnej)
  * pompka podaje jedna dawke. Dawka = czas pracy silnika albo N obrotow liczonych
@@ -63,6 +63,9 @@ const uint8_t PIN_TC_SCK   = 13;  // MAX6675 SCK
 const uint8_t PIN_VSENSE   = A0;  // dzielnik z +12 V (za przekaznikiem YETI)
 const uint8_t PIN_SAFETY   = A2;  // przekaznik bezpieczenstwa (w szereg z kluczem pompy)
 const uint8_t PIN_MSENSE   = A6;  // dzielnik z wyjscia klucza (napiecie na silniku)
+const uint8_t PIN_LED_WORK = 11;  // dioda zielona "Praca" (dioda 5 V z rezystorem, do GND)
+const uint8_t PIN_LED_PUMP = A1;  // dioda zolta "Pompa"
+const uint8_t PIN_LED_FAULT= A3;  // dioda czerwona "Awaria"
 // OLED: A4 = SDA, A5 = SCL
 
 // Stale czasowe
@@ -820,6 +823,17 @@ void updateBuzzer(uint32_t now) {
   setBuzzer(on);
 }
 
+// Diody stanu. Zielona miga zawsze (bicie serca programu): bez sygnalu YETI krotki blysk co 1 s,
+// z sygnalem YETI swieci z krotka przerwa co 1 s - zamarzniety stan diody = zawieszony program.
+// Zolta = pompa pracuje. Czerwona = blokada (miga z buzzerem, po wyciszeniu swieci stale).
+void updateLeds(uint32_t now) {
+  bool blip = (now % 1000) < 100;
+  digitalWrite(PIN_LED_WORK, (yetiOn ? !blip : blip) ? HIGH : LOW);
+  digitalWrite(PIN_LED_PUMP, pumpDuty > 0 ? HIGH : LOW);
+  bool fault = state == ST_LOCKOUT && (buzzerMuted || (now % 2000) < 400);
+  digitalWrite(PIN_LED_FAULT, fault ? HIGH : LOW);
+}
+
 // ============================================================================
 //  INTERFEJS
 // ============================================================================
@@ -1332,6 +1346,9 @@ void setup() {
 
   pinMode(PIN_BUZZER, OUTPUT);
   setBuzzer(false);
+  pinMode(PIN_LED_WORK, OUTPUT);
+  pinMode(PIN_LED_PUMP, OUTPUT);
+  pinMode(PIN_LED_FAULT, OUTPUT);
 
   pinMode(PIN_ENC_A, INPUT_PULLUP);
   pinMode(PIN_ENC_B, INPUT_PULLUP);
@@ -1400,5 +1417,6 @@ void loop() {
   updateState(now, dt);
   updatePump(now, dt);
   updateBuzzer(now);
+  updateLeds(now);
   updateDisplay(now);
 }

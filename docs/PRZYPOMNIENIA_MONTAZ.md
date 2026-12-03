@@ -108,3 +108,8 @@ Części: PC817 (DIP-4) + podstawka, 2 × 100 kΩ 0,5 W, 1N4007, 100 nF ceramicz
 - [ ] Pokrywa: okno na OLED (zakleić od środka pleksi / przezroczystą folią), otwór na oś enkodera, otwór na buzzer.
 - [ ] Montaż w miejscu ≤ 45 °C – nie nad drzwiczkami pieca (jak YETI).
 - [ ] Nano z dostępem do USB (do wgrywania) bez wyjmowania płytki.
+
+## Diody stanu (diody 5 V z wbudowanym rezystorem)
+- [ ] Zielona „Praca” → D11, żółta „Pompa” → A1, czerwona „Awaria” → A3; katody (krótsza nóżka) do GND.
+- [ ] Zielona ma ZAWSZE migać – stała = zawieszony program.
+- [ ] (opcja) „12 V pompy”: dioda 5 V + 1,5 kΩ w szereg z +12V_SW (za HH62P) do GND – świeci, gdy YETI zamknął przekaźnik.

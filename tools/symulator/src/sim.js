@@ -193,6 +193,9 @@ export class Simulator {
     this.cpu.pc = 0x3e00;
   }
   get buzzer() { return this.portD.pinState(7) === PinState.High; }
+  get ledWork() { return this.portB.pinState(3) === PinState.High; }   // D11
+  get ledPump() { return this.portC.pinState(1) === PinState.High; }   // A1
+  get ledFault() { return this.portC.pinState(3) === PinState.High; }  // A3
   get flowLph() {
     let s = 0;
     for (const b of this.flowBins) s += b;

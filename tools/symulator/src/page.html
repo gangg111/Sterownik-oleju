@@ -51,7 +51,10 @@
   .led::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #3a2a22; box-shadow: inset 0 1px 2px rgba(0,0,0,.6); }
   .led.on::before { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
   #led-12v.on::before, #led-blower.on::before { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
-  #led-buzz.on::before { background: var(--bad); box-shadow: 0 0 8px var(--bad); }
+  #led-buzz.on::before, #led-fault.on::before { background: var(--bad); box-shadow: 0 0 8px var(--bad); }
+  #led-work.on::before { background: #3fd16b; box-shadow: 0 0 8px #3fd16b; }
+  #led-dpump.on::before { background: #f5c518; box-shadow: 0 0 8px #f5c518; }
+  .leds-panel { border-top: 1px solid var(--line); padding-top: 10px; }
 
   .controls { display: grid; grid-template-columns: auto auto auto; justify-content: center; align-items: center; gap: 18px; }
   .step {
@@ -141,6 +144,11 @@
         <span class="led" id="led-safety">Bezp.</span>
         <span class="led" id="led-pump">Pompa</span>
         <span class="led" id="led-buzz">Alarm</span>
+      </div>
+      <div class="leds leds-panel" aria-label="Diody na obudowie sterownika">
+        <span class="led" id="led-work">Praca</span>
+        <span class="led" id="led-dpump">Pompa</span>
+        <span class="led" id="led-fault">Awaria</span>
       </div>
       <div class="controls">
         <button class="step" id="enc-left" aria-label="Enkoder w lewo">◀</button>
