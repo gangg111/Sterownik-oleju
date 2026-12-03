@@ -70,7 +70,7 @@ Rzeczy łatwe do przeoczenia przy lutowaniu i składaniu sterownika. Odhaczaj po
 - [ ] Kostka EF 6751 (prawdopodobnie filtr przeciwzakłóceniowy) – sprawdzić miernikiem, wstawić na wejście 230 V.
 
 ## Przekaźnik YETI = Hollerton HH62P (cewka 220–240 V AC, 2 styki 10 A)
-- [ ] Cewka: wyjście „Dmuchawa” YETI → (STB, jeśli potrzebny) → cewka (piny cewki wg rysunku na boku obudowy,
+- [ ] Cewka: wyjście „Dmuchawa” YETI → cewka (piny cewki wg rysunku na boku obudowy,
       miernik: cewka ma kilka–kilkanaście kΩ).
 - [ ] **Oba styki zwierne połączyć szeregowo** w linii +12 V do pompy – podwójna przerwa lepiej gasi łuk przy prądzie stałym.
 - [ ] Gaśnik RC (100 nF X2 + 220 Ω) równolegle do cewki.
@@ -78,7 +78,10 @@ Rzeczy łatwe do przeoczenia przy lutowaniu i składaniu sterownika. Odhaczaj po
 
 ## Strona 230 V
 - [ ] Gaśnik RC (100 nF X2 + 220 Ω) na cewce przekaźnika YETI.
-- [ ] STB (bimetal 95 °C z ręcznym resetem) w szereg z cewką przekaźnika YETI.
+- [ ] **STB niepotrzebny**: YETI ma sprzętowy termostat awaryjny 90 ±5 °C w szeregu z dmuchawą (instrukcja s. 8).
+      Sprawdzić, czy jest **dobrze przymocowany opaską do rury wyjściowej z kotła i owinięty izolacją** (s. 5).
+- [ ] Czujnik i termostat YETI nie mogą być zalane olejem (zakaz w instrukcji) – osłonić przy palniku.
+- [ ] Instalacja CO musi być **otwarta** – YETI nie wolno stosować w systemie zamkniętym (instrukcja s. 4).
 - [ ] W YETI: MIN obroty = MAX obroty = najwyższy bieg, CZAS PRZEDMUCHU = 0.
 - [ ] Część 230 V oddzielona od 5 V (odstęp / przegroda), po lutowaniu płytka umyta i polakierowana.
 

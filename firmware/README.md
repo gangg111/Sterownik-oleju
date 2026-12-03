@@ -81,7 +81,7 @@ na ekranie głównym (pierwszy klik wycisza buzzer). Blokada przetrwa wyłączen
                             │
                      [bezpiecznik 10 A]
                             │
-   KANAŁ 1 (YETI):  styk NO przekaźnika 230 V (cewka ← YETI „Dmuchawa” przez STB 95°C)
+   KANAŁ 1 (YETI):  styk NO przekaźnika 230 V (cewka ← YETI „Dmuchawa”, za termostatem awaryjnym YETI)
                             │
             +12V_SW ────────┼──────────────────────────── A0: dzielnik 10k/3,3k (pomiar 12 V)
                             │
@@ -103,7 +103,7 @@ na ekranie głównym (pierwszy klik wycisza buzzer). Blokada przetrwa wyłączen
                               park 31b → [1k] → D8   (53a NIE podłączać)
 ```
 
-**Trzy niezależne odcięcia w szeregu:** przekaźnik YETI (sprzęt, z STB) → przekaźnik bezpieczeństwa
+**Trzy niezależne odcięcia w szeregu:** przekaźnik YETI (sprzęt, z termostatem awaryjnym YETI) → przekaźnik bezpieczeństwa
 (Arduino) → tranzystor (Arduino, dawki). Pompa dostaje prąd tylko, gdy wszystkie trzy są zamknięte.
 
 - **Zawieszone Arduino:** watchdog → reset → piny A2 i D9 jako wejścia → 10 kΩ ściąga wejście TC4426 do zera
@@ -215,7 +215,7 @@ przez watchdoga potrafi zapętlić płytkę – wtedy wgraj Optiboot (Narzędzia
 
 ## Logika bezpieczeństwa
 
-- 12 V do pompki idzie **przez przekaźnik sterowany z YETI i STB** – zawieszone Arduino nie poleje oleju,
+- 12 V do pompki idzie **przez przekaźnik sterowany z YETI (za jego termostatem awaryjnym)** – zawieszone Arduino nie poleje oleju,
   gdy YETI nie grzeje.
 - Watchdog 250 ms + licznik restartów (szczegóły wyżej).
 - **Blokady** (pompa stop, buzzer, zapis w EEPROM): brak zapłonu w zadanym czasie, zanik płomienia,

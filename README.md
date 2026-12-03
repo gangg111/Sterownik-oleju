@@ -43,7 +43,7 @@ Styk przekaźnika załącza 12 V na silnik.
       └───────────────┘          └──────┘   └───────────┘   │  PWM 12 V    │──► − silnik (masa/obudowa)
               │ −12V ─────────────────────────────────────────►└──────────────┘
                                                   ▲
- YETI „Dmuchawa” L ──[STB 95°C, ręczny reset]──► cewka 230 V AC ──► N
+ YETI „Dmuchawa” L (za wbudowanym termostatem awaryjnym 90°C) ──► cewka 230 V AC ──► N
 ```
 
 Zalety: pełne 12 V zawsze od razu, triak w YETI obciążony tylko cewką (kilka mA – nic mu nie grozi),
@@ -71,7 +71,7 @@ Ryzyko uszkodzenia triaka jest realne – wariant A kosztuje kilkanaście zł wi
 | Bezpiecznik 10 A na linii +12 V (samochodowy płaski + oprawka) | chroni przed spaleniem przy zablokowaniu pompki |
 | Dioda 1N5408 (lub TVS) równolegle do silnika, katodą do „+” | gasi przepięcie przy rozłączaniu, oszczędza styk przekaźnika |
 | (opcjonalnie) Regulator PWM silnika DC 12 V, ≥10 A | ustawienie wydajności pompki (dawki oleju) potencjometrem |
-| (zalecane) Ogranicznik temperatury **STB 90–95 °C z ręcznym resetem** | w szereg z cewką przekaźnika – twarde odcięcie oleju przy przegrzaniu |
+| (niepotrzebny przy YETI) STB 90–95 °C | YETI ma sprzętowy termostat awaryjny 90 ±5 °C w szeregu z dmuchawą (instrukcja YETI s. 8) – odcina wyjście, a więc i pompę |
 | (zalecane) Elektrozawór 12 V NC na linii oleju | równolegle do silnika – patrz pkt 5 |
 | Filtr oleju przed pompką | silnik wycieraczki z pompą nie lubi zanieczyszczeń |
 
@@ -121,7 +121,9 @@ YETI jest sterownikiem do **kotłów na paliwo stałe**. **Nie ma czujnika płom
 czy olej się pali – widzi tylko temperaturę wody. Jeśli palnik zgaśnie, pompka **będzie dalej podawać olej**
 dopóki woda nie wystygnie poniżej „TEMP. WYŁĄCZENIA REG.”. Minimum, które warto dodać:
 
-1. **STB 90–95 °C z ręcznym resetem** w szereg z cewką przekaźnika (na kotle/zasilaniu CO).
+1. **Przegrzanie**: YETI ma sprzętowy **termostat awaryjny 90 ±5 °C** w szeregu z dmuchawą (instrukcja s. 8) –
+   odcina wyjście „Dmuchawa”, więc i cewkę przekaźnika pompy. Ponowne załączenie samo przy 60 ±15 °C.
+   Musi być dobrze zamocowany na rurze wyjściowej z kotła (opaska + izolacja, instrukcja s. 5).
 2. **Kontrola płomienia** – najprościej termostat bimetaliczny NO (np. KSD301 ~60–80 °C) na czopuchu/rurze
    spalin: po rozgrzaniu zwiera, jeśli spaliny wystygną – rozwiera i odcina pompkę. Wymaga obejścia
    na czas rozpalania (przycisk lub przekaźnik czasowy, np. 5–10 min).
@@ -193,7 +195,7 @@ a pożar i przegrzanie zatrzymują elementy mechaniczne, które w ogóle nie zal
 
 | Zagrożenie | Zabezpieczenie niezależne od Arduino |
 |---|---|
-| Przegrzanie bojlera | **STB 95 °C z ręcznym resetem** w szereg z cewką przekaźnika YETI |
+| Przegrzanie bojlera | **termostat awaryjny YETI** (sprzętowy, 90 ±5 °C, w szeregu z dmuchawą – odcina sygnał i cewkę przekaźnika pompy) |
 | Pożar przy palniku / wyciek oleju | **zawór termiczny (przeciwpożarowy) na przewodzie oleju** przy palniku – zamyka się mechanicznie przy ~70–95 °C |
 | Olej podawany bez płomienia | najlepiej **automat palnikowy z fotokomórką** (np. używany LOA24 / Satronic + czujnik QRB) w szereg z zasilaniem pompy; Arduino z termoparą jest drugim, nie jedynym strażnikiem |
 | Porażenie / zwarcie 230 V | **wyłącznik różnicowoprądowy 30 mA**, gniazdo z uziemieniem, obudowa z PE |
@@ -201,5 +203,5 @@ a pożar i przegrzanie zatrzymują elementy mechaniczne, które w ogóle nie zal
 | Rozlany olej | wanna/taca pod zbiornikiem i palnikiem, zbiornik ≥ 1 m od pieca |
 | Gaszenie | **gaśnica proszkowa lub śniegowa** przy wyjściu |
 
-Dopóki nie ma STB, czujnika CO i gaśnicy – **nie uruchamiać**. Dopóki układ nie przejdzie wielu pełnych cykli
+Dopóki termostat awaryjny YETI nie jest sprawdzony i zamocowany, nie ma czujnika CO i gaśnicy – **nie uruchamiać**. Dopóki układ nie przejdzie wielu pełnych cykli
 pod nadzorem (rozpalenie → praca → wygaszenie → zanik płomienia → blokada) – **nie zostawiać bez nadzoru**.
