@@ -40,8 +40,18 @@ Rzeczy łatwe do przeoczenia przy lutowaniu i składaniu sterownika. Odhaczaj po
 
 ## Zasilanie (bez rezonansu i zakłóceń)
 - [ ] Gałąź silnika i gałąź logiki osobno od zacisków zasilacza („gwiazda”).
-- [ ] Na wejściu przetwornicy 12→5 V **elektrolit 100–220 µF** obok 100 nF (sam ceramiczny może rezonować z przewodem).
-- [ ] 1000 µF / 25 V tuż przy tranzystorze pompy.
+- [ ] Bezpieczniki (gniazda KEYS3557-2): silnik **10 A** (AMF-10A), logika **3 A** (AMF-3A).
+
+| Miejsce | Kondensatory |
+|---|---|
+| Tranzystor pompy (12 V) | **1000 µF / 35 V Panasonic FR (EEUFR1V102)** + 100 nF, tuż przy IRF4905 |
+| Wejście przetwornicy (12 V) | **220 µF / 25 V (UFW1E221)** + 100 nF + **2,2 Ω** w szereg przed nimi |
+| Wyjście przetwornicy (5 V) | **470 µF / 16 V (ECA1CM471)** + 100 nF |
+| TC4426 (nóżka 6) | 1 µF + 100 nF, jak najbliżej układu |
+
+- [ ] **470 µF / 16 V NIE na linię 12 V** – za mały zapas na szpilki przy wyłączaniu silnika.
+- [ ] Sam ceramiczny na wejściu przetwornicy może rezonować z przewodem – elektrolit obowiązkowy.
+- [ ] 100 Ω (CF1/4W-100R) między D9 a wejściem TC4426.
 - [ ] Ferryt zatrzaskowy na przewodzie do pompy, przy sterowniku.
 
 ## Strona 230 V
