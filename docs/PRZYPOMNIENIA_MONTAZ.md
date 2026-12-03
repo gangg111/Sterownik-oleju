@@ -60,6 +60,22 @@ Rzeczy łatwe do przeoczenia przy lutowaniu i składaniu sterownika. Odhaczaj po
 - [ ] Opcjonalnie: dioda Zenera 5,6 V 1,3 W na wyjściu 5 V – przy awarii przetwornicy zwiera i przepala bezpiecznik logiki.
 - [ ] Ferryt zatrzaskowy na przewodzie do pompy, przy sterowniku.
 
+## Zasilanie z transformatora (części z białego sterownika)
+- [ ] Transformator INDEL TSZZ 20/005M (12 V AC, 1,66 A) + mostek KBPC3510.
+- [ ] Za mostkiem **4700 µF / 35 V** (bez niego napięcie pulsuje do zera – Arduino by się resetowało).
+- [ ] Gałąź logiki przez **1N4007** do własnego kondensatora przed HW-411 (rozruch silnika nie ściąga logiki).
+- [ ] **Zmierzyć napięcie DC bez obciążenia**: do 17,5 V OK; więcej → drugi HW-411 ustawiony na 13 V
+      dla gałęzi silnika i TC4426 (TC4426 pracuje do 18 V).
+- [ ] Bezpiecznik zwłoczny **T200 mA** po stronie 230 V transformatora, jeśli transformator go nie ma.
+- [ ] Kostka EF 6751 (prawdopodobnie filtr przeciwzakłóceniowy) – sprawdzić miernikiem, wstawić na wejście 230 V.
+
+## Przekaźnik YETI = Hollerton HH62P (cewka 220–240 V AC, 2 styki 10 A)
+- [ ] Cewka: wyjście „Dmuchawa” YETI → STB → cewka (piny cewki wg rysunku na boku obudowy,
+      miernik: cewka ma kilka–kilkanaście kΩ).
+- [ ] **Oba styki zwierne połączyć szeregowo** w linii +12 V do pompy – podwójna przerwa lepiej gasi łuk przy prądzie stałym.
+- [ ] Gaśnik RC (100 nF X2 + 220 Ω) równolegle do cewki.
+- [ ] Przewody lutowane do pinów zabezpieczyć koszulkami termokurczliwymi (albo podstawka 8-pin).
+
 ## Strona 230 V
 - [ ] Gaśnik RC (100 nF X2 + 220 Ω) na cewce przekaźnika YETI.
 - [ ] STB (bimetal 95 °C z ręcznym resetem) w szereg z cewką przekaźnika YETI.
