@@ -10,6 +10,7 @@ Odtworzona z koszyka. Pozycja „?” = symbol nieznany, trzeba wyszukać ponown
 | TO220-SET | 2+ | zestaw izolacyjny TO-220 (podkładka + tulejka) | izolacja IRF4905 i MBR1045 od radiatora |
 | MBR1045-SIR | 2 | dioda Schottky 10 A | gasząca na silniku |
 | 1N4007-DC | 5 | dioda 1 A | transoptor, gałąź logiki |
+| BZX85C5V6-TAP | 5 | dioda Zenera 5,6 V 1,3 W | zabezpieczenie szyny 5 V przy awarii przetwornicy |
 | PC817X1NSZ1B | 2 | transoptor DIP-4 | sygnał 230 V z YETI → D5 |
 | K104K10X7RF5UL2 | 12 | 100 nF / 50 V | odsprzęganie, filtry |
 | RDER71H105K2K1H03B | 4 | 1 µF / 50 V | zasilanie TC4426 |
