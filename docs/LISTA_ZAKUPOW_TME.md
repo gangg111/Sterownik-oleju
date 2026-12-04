@@ -7,8 +7,7 @@ Odtworzona z koszyka. Pozycja „?” = symbol nieznany, trzeba wyszukać ponown
 | TC4426AEOA | 2 | sterownik bramek, SO8 | klucz pompy (1 + zapas) |
 | IRF4905PBF | 2 | P-MOSFET TO-220 | klucz pompy (1 + zapas) |
 | SK29-25S | 2 | radiator TO-220 | pod IRF4905 |
-| ? (szukaj „podkładka silikonowa TO-220”) | 5–10 | podkładka izolacyjna termoprzewodząca | izolacja IRF4905 i MBR1045 od radiatora |
-| ? (szukaj „tulejka izolacyjna TO-220”) | 5–10 | tulejka pod śrubę M3 | izolacja śruby od wkładki tranzystora |
+| TO220-SET | 2+ | zestaw izolacyjny TO-220 (podkładka + tulejka) | izolacja IRF4905 i MBR1045 od radiatora |
 | MBR1045-SIR | 2 | dioda Schottky 10 A | gasząca na silniku |
 | 1N4007-DC | 5 | dioda 1 A | transoptor, gałąź logiki |
 | PC817X1NSZ1B | 2 | transoptor DIP-4 | sygnał 230 V z YETI → D5 |
