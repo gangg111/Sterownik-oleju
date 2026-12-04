@@ -33,7 +33,8 @@ Rzeczy łatwe do przeoczenia przy lutowaniu i składaniu sterownika. Odhaczaj po
       Zamiana biegunów odwraca obroty – pompa zębata zacznie ssać powietrze przez wylot.
 - [ ] Trzeci przewód do krańcówki (31b) – albo w menu „Kontrola obrotu pompy” = nie.
 - [ ] Na zaciskach silnika kondensator ceramiczny 100 nF / 50 V.
-- [ ] Złącze 3-pinowe przy pompie i przy sterowniku (pompa będzie wyjmowana do czyszczenia).
+- [ ] Przewód przy silniku **lutowany na stałe** + koszulka termokurczliwa (najlepiej z klejem) i odciążenie
+      opaską. Do wyjęcia pompy odkręca się przewód ze złącza śrubowego 3-pin w sterowniku – złącze opisać (+ / − / krańcówka).
 
 ## Krańcówka
 - [ ] Przy sterowniku: 1 kΩ do +5 V, 4,7 kΩ w szereg do D8, 100 nF przy pinie do GND.

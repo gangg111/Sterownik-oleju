@@ -34,8 +34,6 @@ Odtworzona z koszyka. Pozycja „?” = symbol nieznany, trzeba wyszukać ponown
 | XY301VA-2P-5.0-BL | 10 | złącze śrubowe 2-pin, 5 mm | 230 V, YETI, transformator |
 | XY301VA-3P-5.0-BL | 2–5 | złącze śrubowe 3-pin, 5 mm | wyjście do pompy (+, −, krańcówka) |
 | LAPP-1120751 | 3 m | przewód ÖLFLEX | do pompy |
-| S-282105-1 | 1 | zestaw Superseal 1.5, 3-pin, męski (obudowa + styki + uszczelki) | złącze rozłączne pompy |
-| S-282087-1 | 1 | zestaw Superseal 1.5, 3-pin, żeński (obudowa + styki + uszczelki) | złącze rozłączne pompy |
 
 Na miejscu (nie kupować): 1000 µF / 35 V Panasonic FR (EEUFR1V102), 470 µF / 16 V (ECA1CM471),
 100 Ω (CF1/4W-100R), BC547, 10 nF, przetwornica HW-411, transformator + mostek + przekaźnik HH62P
