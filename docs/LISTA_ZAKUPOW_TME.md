@@ -31,6 +31,8 @@ Odtworzona z koszyka. Pozycja „?” = symbol nieznany, trzeba wyszukać ponown
 | AMF-10A | 10 | bezpiecznik 10 A, 19 mm | silnik pompy |
 | AMF-3A | 10 | bezpiecznik 3 A, 19 mm | logika |
 | FLF-902 | 1 | ferryt zatrzaskowy | przewód do pompy |
+| XY301VA-2P-5.0-BL | 10 | złącze śrubowe 2-pin, 5 mm | 230 V, YETI, transformator |
+| XY301VA-3P-5.0-BL | 2–5 | złącze śrubowe 3-pin, 5 mm | wyjście do pompy (+, −, krańcówka) |
 | LAPP-1120751 | 3 m | przewód ÖLFLEX | do pompy |
 
 Na miejscu (nie kupować): 1000 µF / 35 V Panasonic FR (EEUFR1V102), 470 µF / 16 V (ECA1CM471),
